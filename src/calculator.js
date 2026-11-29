@@ -305,6 +305,13 @@ export function tryCalculateExpression(input) {
     return null;
   }
 
+  // Comma-terminated direct ledger records are not arithmetic.
+  const ledgerLines = original.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (ledgerLines.length && ledgerLines.every(line => /^\d{2}[ \t]*-[ \t]*\d+(?:,\d{3})*,?$/.test(line)) &&
+      (ledgerLines.length > 1 || ledgerLines[0].endsWith(","))) {
+    return null;
+  }
+
   // Calculator အတွက် ခွင့်ပြုထားသော စာလုံးများသာ လက်ခံမယ်။
   if (!/^[\d,\s+\-*/×÷()=?]+$/.test(original)) {
     return null;

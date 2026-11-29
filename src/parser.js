@@ -1122,6 +1122,10 @@ function normalizeMessage(text) {
     .replace(/[\u200b\u200c\u200d\u2060\u2061\u2062\u2063\u2064\u206a\u206b\ufeff]/g, "\n")
     .trim();
 
+  // Explicit equals-separated reverse group, scoped to complete lines.
+  value = value.replace(/^[ \t]*(\d{2}(?:[ \t]*=[ \t]*\d{2})+)[ \t]*=[ \t]*([Rr®Ⓡ])[ \t]*([\d,]+)[ \t]*$/gmu,
+    (_, numbers, marker, amount) => `${numbers.replace(/[ \t]*=[ \t]*/g, " ")} R${amount}`);
+
   // DU ခေါင်းစဉ်များ: DU, DU1, DU 1, 9DU, 9 DU
   value = value
     .replace(/(?:^|\n)\s*(?:\d+\s*)?du(?:\s*\d+)?\s*(?=\n|$)/giu, "\n")

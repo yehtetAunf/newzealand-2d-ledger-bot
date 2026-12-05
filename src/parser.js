@@ -140,6 +140,29 @@ function parseBetExpression(
     throw new Error("ဂဏန်း သို့မဟုတ် Rule မတွေ့ပါ။");
   }
 
+  // Even/odd shorthand for head, tail (ပိတ်), or both positions.
+  // For a combined head/tail rule, overlapping numbers are counted once.
+  const parityPosition = expression.replace(/\s+/g, "").replace(/[®Ⓡ]$/u, "")
+    .match(/^(စုံ|မ)(ထိပ်(?:\/ပိတ်|ပိတ်)?|ပိတ်)$/u);
+  if (parityPosition) {
+    const digits = (parityPosition[1] === "စုံ" ? "02468" : "13579").split("");
+    const position = parityPosition[2];
+    const both = position.includes("ထိပ်") && position.includes("ပိတ်");
+    const numbers = both
+      ? [...new Set([
+          ...buildDigitRuleNumbers(digits, "ထိပ်"),
+          ...buildDigitRuleNumbers(digits, "ပိတ်")
+        ])]
+      : buildDigitRuleNumbers(digits, position);
+    return [createBetItem({
+      label: normalizeDisplayLabel(originalLabel, amount),
+      rule: both ? "ထိပ်/ပိတ်" : position,
+      numbers,
+      count: numbers.length,
+      amount
+    })];
+  }
+
   // Even/odd shorthand for head positions, analogous to the existing break shorthand.
   const parityHead = expression.replace(/\s+/g, "").replace(/[®Ⓡ]$/u, "").match(/^(စုံ|မ)(?:ထိပ်|ht)$/iu);
   if (parityHead) {
@@ -897,7 +920,7 @@ function isRecognizedAttachedExpression(
     return true;
   }
 
-  if (/^(?:စုံ|မ)(?:ထိပ်|ht)$/iu.test(compact)) return true;
+  if (/^(?:စုံ|မ)(?:ထိပ်(?:\/ပိတ်|ပိတ်)?|ပိတ်|ht)$/iu.test(compact)) return true;
 
   if (/^(?:စုံ|မ|စမ|မစ)(?:ဘရိတ်|b|br|bk|break|brake)(?:အပူး)?(?:ပါ)?$/iu.test(compact)) {
     return true;

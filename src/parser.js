@@ -140,8 +140,25 @@ function parseBetExpression(
     throw new Error("ဂဏန်း သို့မဟုတ် Rule မတွေ့ပါ။");
   }
 
+  // Even/odd shorthand for head positions, analogous to the existing break shorthand.
+  const parityHead = expression.replace(/\s+/g, "").replace(/[®Ⓡ]$/u, "").match(/^(စုံ|မ)(?:ထိပ်|ht)$/iu);
+  if (parityHead) {
+    const digits = parityHead[1] === "စုံ" ? "02468" : "13579";
+    return [createBetItem({
+      label: normalizeDisplayLabel(originalLabel, amount),
+      rule: "ထိပ်",
+      numbers: buildDigitRuleNumbers(digits.split(""), "ထိပ်"),
+      count: 50,
+      amount
+    })];
+  }
+
   const inlineItems = parseInlineFixedRecords(expression, amount, originalLabel);
   if (inlineItems) return inlineItems;
+
+  if (/^(?:စုံ|မ)(?:ဘရိတ်|b|br|bk|break|brake)[®Ⓡ]$/iu.test(expression.replace(/\s+/g, ""))) {
+    expression = expression.replace(/[®Ⓡ]$/u, "");
+  }
 
   const parityBreakComboItem = parseParityBreakComboRule(expression, amount, originalLabel);
   if (parityBreakComboItem) return [parityBreakComboItem];
@@ -880,6 +897,8 @@ function isRecognizedAttachedExpression(
     return true;
   }
 
+  if (/^(?:စုံ|မ)(?:ထိပ်|ht)$/iu.test(compact)) return true;
+
   if (/^(?:စုံ|မ|စမ|မစ)(?:ဘရိတ်|b|br|bk|break|brake)(?:အပူး)?(?:ပါ)?$/iu.test(compact)) {
     return true;
   }
@@ -1113,6 +1132,8 @@ function buildGapNumbers(
 
 function normalizeMessage(text) {
   let value = String(text || "")
+    // Normalize Burmese numerals in both expressions and stake amounts.
+    .replace(/[၀-၉]/g, digit => String(digit.charCodeAt(0) - 0x1040))
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")
     .replace(/[\u00a0\u2007\u202f]/g, " ")

@@ -1157,6 +1157,8 @@ function normalizeMessage(text) {
   let value = String(text || "")
     // Normalize Burmese numerals in both expressions and stake amounts.
     .replace(/[၀-၉]/g, digit => String(digit.charCodeAt(0) - 0x1040))
+    // Alias for the tail/closing position in 2D bets.
+    .replace(/နောက်/gu, "ပိတ်")
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")
     .replace(/[\u00a0\u2007\u202f]/g, " ")
